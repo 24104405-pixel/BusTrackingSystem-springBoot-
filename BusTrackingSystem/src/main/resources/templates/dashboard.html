@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Tracking System - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
+            min-height: 100vh;
+        }
+
+        /* ── Navbar ── */
+        .navbar {
+            background: linear-gradient(135deg, #161b22, #1f2937);
+            border-bottom: 1px solid #30363d;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.3);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .navbar-brand span { font-size: 28px; }
+
+        .btn-logout {
+            background: rgba(233,69,96,0.15);
+            border: 1px solid rgba(233,69,96,0.4);
+            color: #e94560;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(233,69,96,0.3);
+        }
+
+        /* ── Layout ── */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: calc(100vh - 64px);
+        }
+
+        /* ── Sidebar / Menu ── */
+        .sidebar {
+            background: #161b22;
+            border-right: 1px solid #30363d;
+            padding: 20px 0;
+        }
+
+        .menu-title {
+            color: rgba(255,255,255,0.4);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 20px 10px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            cursor: pointer;
+            color: rgba(255,255,255,0.65);
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+        }
+
+        .menu-item.active {
+            background: rgba(233,69,96,0.1);
+            border-left-color: #e94560;
+            color: #e94560;
+        }
+
+        .menu-item .icon { font-size: 20px; }
+
+        /* ── Content Area ── */
+        .content {
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+
+        .page-subtitle {
+            color: rgba(255,255,255,0.4);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        /* ── Cards ── */
+        .card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ── Form ── */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: #e94560;
+            background: rgba(255,255,255,0.08);
+            box-shadow: 0 0 0 3px rgba(233,69,96,0.15);
+        }
+
+        .form-group input::placeholder { color: rgba(255,255,255,0.25); }
+
+        /* ── Buttons ── */
+        .btn {
+            padding: 11px 24px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e94560, #c0392b);
+            color: #fff;
+        }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60, #1e8449);
+            color: #fff;
+        }
+        .btn-success:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        .btn-danger {
+            background: rgba(233,69,96,0.15);
+            border: 1px solid rgba(233,69,96,0.4);
+            color: #e94560;
+            padding: 6px 14px;
+            font-size: 13px;
+        }
+        .btn-danger:hover { background: rgba(233,69,96,0.3); }
+
+        .btn-info {
+            background: rgba(52,152,219,0.15);
+            border: 1px solid rgba(52,152,219,0.4);
+            color: #3498db;
+            padding: 6px 14px;
+            font-size: 13px;
+        }
+        .btn-info:hover { background: rgba(52,152,219,0.3); }
+
+        /* ── Alert ── */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .alert-success { background: rgba(39,174,96,0.15); border: 1px solid rgba(39,174,96,0.4); color: #27ae60; }
+        .alert-error   { background: rgba(233,69,96,0.15); border: 1px solid rgba(233,69,96,0.4); color: #e94560; }
+        .alert-info    { background: rgba(52,152,219,0.15); border: 1px solid rgba(52,152,219,0.4); color: #3498db; }
+
+        /* ── Table ── */
+        .table-wrapper { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead th {
+            background: rgba(255,255,255,0.03);
+            color: rgba(255,255,255,0.5);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #30363d;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+        tbody td {
+            padding: 14px 16px;
+            color: #e6edf3;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(39,174,96,0.15);
+            color: #27ae60;
+            border: 1px solid rgba(39,174,96,0.3);
+        }
+
+        /* ── Track Result ── */
+        .track-result {
+            background: rgba(52,152,219,0.08);
+            border: 1px solid rgba(52,152,219,0.3);
+            border-radius: 12px;
+            padding: 24px;
+            display: none;
+        }
+
+        .track-result h3 {
+            color: #3498db;
+            margin-bottom: 16px;
+            font-size: 18px;
+        }
+
+        .track-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .track-info-item {
+            background: rgba(255,255,255,0.04);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .track-info-item .label {
+            font-size: 11px;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .track-info-item .value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255,255,255,0.3);
+            font-size: 15px;
+        }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        @media (max-width: 768px) {
+            .main-layout { grid-template-columns: 1fr; }
+            .sidebar { display: flex; overflow-x: auto; border-right: none; border-bottom: 1px solid #30363d; padding: 10px 0; }
+            .menu-title { display: none; }
+            .menu-item { flex-direction: column; gap: 4px; font-size: 11px; padding: 10px 14px; border-left: none; border-bottom: 3px solid transparent; }
+            .menu-item.active { border-bottom-color: #e94560; border-left-color: transparent; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="navbar-brand">
+        <span>🚍</span>
+        BUS TRACKING SYSTEM
+    </div>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+</nav>
+
+<div class="main-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <p class="menu-title">Admin Menu</p>
+        <div class="menu-item active" onclick="showSection('addBus')">
+            <span class="icon">➕</span> Add Bus
+        </div>
+        <div class="menu-item" onclick="showSection('viewBuses')">
+            <span class="icon">📋</span> View All Buses
+        </div>
+        <div class="menu-item" onclick="showSection('trackBus')">
+            <span class="icon">📍</span> Track Bus
+        </div>
+        <div class="menu-item" onclick="showSection('deleteBus')">
+            <span class="icon">🗑️</span> Delete Bus
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+
+        <!-- ── Section 1: Add Bus ─────────────────────────────────── -->
+        <div id="addBus" class="section active">
+            <h2 class="page-title">➕ Add Bus</h2>
+            <p class="page-subtitle">Register a new bus in the system</p>
+
+            <div class="card">
+                <div class="card-title">🚌 Bus Details</div>
+
+                <div id="addAlert" class="alert"></div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Bus Number</label>
+                        <input type="text" id="busNumber" placeholder="e.g. TN-01-AB-1234"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Source</label>
+                        <input type="text" id="busSource" placeholder="e.g. Chennai"/>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Destination</label>
+                        <input type="text" id="busDestination" placeholder="e.g. Coimbatore"/>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="addBus()">➕ Add Bus</button>
+            </div>
+        </div>
+
+        <!-- ── Section 2: View All Buses ─────────────────────────── -->
+        <div id="viewBuses" class="section">
+            <h2 class="page-title">📋 All Buses</h2>
+            <p class="page-subtitle">Complete list of registered buses</p>
+
+            <div class="card">
+                <div class="card-title" style="justify-content: space-between;">
+                    🚍 Bus List
+                    <button class="btn btn-success" onclick="loadBuses()">🔄 Refresh</button>
+                </div>
+
+                <div id="viewAlert" class="alert"></div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Bus Number</th>
+                                <th>Source</th>
+                                <th>Destination</th>
+                                <th>Route</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="busTableBody">
+                            <tr><td colspan="7" class="empty-state">Click Refresh to load buses</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Section 3: Track Bus ───────────────────────────────── -->
+        <div id="trackBus" class="section">
+            <h2 class="page-title">📍 Track Bus</h2>
+            <p class="page-subtitle">Real-time bus location and route info</p>
+
+            <div class="card">
+                <div class="card-title">🔍 Enter Bus ID</div>
+
+                <div id="trackAlert" class="alert"></div>
+
+                <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+                    <div class="form-group" style="flex:1; min-width:200px;">
+                        <label>Bus ID</label>
+                        <input type="number" id="trackId" placeholder="Enter Bus ID to track" min="1"/>
+                    </div>
+                    <button class="btn btn-success" onclick="trackBus()" style="margin-bottom:1px;">📍 Track</button>
+                </div>
+            </div>
+
+            <div class="track-result" id="trackResult">
+                <h3 id="trackTitle">Tracking Bus</h3>
+                <div class="track-info">
+                    <div class="track-info-item">
+                        <div class="label">Bus Number</div>
+                        <div class="value" id="trackNumber">—</div>
+                    </div>
+                    <div class="track-info-item">
+                        <div class="label">Route</div>
+                        <div class="value" id="trackRoute">—</div>
+                    </div>
+                    <div class="track-info-item">
+                        <div class="label">Status</div>
+                        <div class="value" id="trackStatus">—</div>
+                    </div>
+                    <div class="track-info-item">
+                        <div class="label">Bus ID</div>
+                        <div class="value" id="trackBusId">—</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Section 4: Delete Bus ──────────────────────────────── -->
+        <div id="deleteBus" class="section">
+            <h2 class="page-title">🗑️ Delete Bus</h2>
+            <p class="page-subtitle">Remove a bus from the system</p>
+
+            <div class="card">
+                <div class="card-title">⚠️ Delete by Bus ID</div>
+
+                <div id="deleteAlert" class="alert"></div>
+
+                <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+                    <div class="form-group" style="flex:1; min-width:200px;">
+                        <label>Bus ID</label>
+                        <input type="number" id="deleteId" placeholder="Enter Bus ID to delete" min="1"/>
+                    </div>
+                    <button class="btn btn-primary" onclick="deleteBus()" style="margin-bottom:1px;">🗑️ Delete</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    // ── Navigation ─────────────────────────────────────────────────────────
+    function showSection(sectionId) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+        document.getElementById(sectionId).classList.add('active');
+
+        const menuMap = {
+            addBus: 0, viewBuses: 1, trackBus: 2, deleteBus: 3
+        };
+        document.querySelectorAll('.menu-item')[menuMap[sectionId]].classList.add('active');
+
+        if (sectionId === 'viewBuses') loadBuses();
+    }
+
+    // ── Alert helper ────────────────────────────────────────────────────────
+    function showAlert(elId, type, msg) {
+        const el = document.getElementById(elId);
+        el.className = 'alert alert-' + type;
+        el.textContent = msg;
+        el.style.display = 'block';
+        setTimeout(() => el.style.display = 'none', 5000);
+    }
+
+    // ── 1. Add Bus ──────────────────────────────────────────────────────────
+    // Maps to original: service.addBus(new Bus(id, num, src, dest))
+    async function addBus() {
+        const number = document.getElementById('busNumber').value.trim();
+        const source = document.getElementById('busSource').value.trim();
+        const destination = document.getElementById('busDestination').value.trim();
+
+        if (!number || !source || !destination) {
+            showAlert('addAlert', 'error', 'All fields are required.');
+            return;
+        }
+
+        try {
+            const res = await fetch('/api/buses', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ number, source, destination })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                showAlert('addAlert', 'success', '✅ ' + data.message);
+                document.getElementById('busNumber').value = '';
+                document.getElementById('busSource').value = '';
+                document.getElementById('busDestination').value = '';
+            } else {
+                showAlert('addAlert', 'error', '❌ ' + (data.message || 'Error adding bus.'));
+            }
+        } catch (e) {
+            showAlert('addAlert', 'error', '❌ Connection error.');
+        }
+    }
+
+    // ── 2. View All Buses ───────────────────────────────────────────────────
+    // Maps to original: service.showAllBuses()
+    async function loadBuses() {
+        try {
+            const res = await fetch('/api/buses');
+            const data = await res.json();
+            const tbody = document.getElementById('busTableBody');
+
+            if (!data.buses || data.buses.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">🚫 No buses available.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.buses.map(b => `
+                <tr>
+                    <td><strong>#${b.id}</strong></td>
+                    <td>${b.number}</td>
+                    <td>${b.source}</td>
+                    <td>${b.destination}</td>
+                    <td>${b.source} → ${b.destination}</td>
+                    <td><span class="badge">🚍 ${b.status}</span></td>
+                    <td style="display:flex;gap:8px;">
+                        <button class="btn btn-info" onclick="quickTrack(${b.id})">📍 Track</button>
+                        <button class="btn btn-danger" onclick="quickDelete(${b.id})">🗑️ Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (e) {
+            showAlert('viewAlert', 'error', '❌ Failed to load buses.');
+        }
+    }
+
+    // ── 3. Track Bus ────────────────────────────────────────────────────────
+    // Maps to original: service.trackBus(id)
+    async function trackBus() {
+        const id = document.getElementById('trackId').value.trim();
+        if (!id) { showAlert('trackAlert', 'error', 'Please enter a Bus ID.'); return; }
+
+        try {
+            const res = await fetch(`/api/buses/${id}/track`);
+            const data = await res.json();
+            const resultDiv = document.getElementById('trackResult');
+
+            if (res.ok) {
+                document.getElementById('trackTitle').textContent = '🚍 Tracking Bus: ' + data.tracking.busNumber;
+                document.getElementById('trackNumber').textContent = data.tracking.busNumber;
+                document.getElementById('trackRoute').textContent  = data.tracking.route;
+                document.getElementById('trackStatus').textContent = data.tracking.status;
+                document.getElementById('trackBusId').textContent  = '#' + data.tracking.id;
+                resultDiv.style.display = 'block';
+                showAlert('trackAlert', 'success', '✅ ' + data.message);
+            } else {
+                resultDiv.style.display = 'none';
+                showAlert('trackAlert', 'error', '❌ ' + (data.message || 'Bus not found!'));
+            }
+        } catch (e) {
+            showAlert('trackAlert', 'error', '❌ Connection error.');
+        }
+    }
+
+    // ── 4. Delete Bus ───────────────────────────────────────────────────────
+    // Maps to original: service.deleteBus(id)
+    async function deleteBus() {
+        const id = document.getElementById('deleteId').value.trim();
+        if (!id) { showAlert('deleteAlert', 'error', 'Please enter a Bus ID.'); return; }
+
+        if (!confirm(`Are you sure you want to delete Bus ID #${id}?`)) return;
+
+        try {
+            const res = await fetch(`/api/buses/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+
+            if (res.ok) {
+                showAlert('deleteAlert', 'success', '✅ ' + data.message);
+                document.getElementById('deleteId').value = '';
+            } else {
+                showAlert('deleteAlert', 'error', '❌ ' + (data.message || 'Bus not found!'));
+            }
+        } catch (e) {
+            showAlert('deleteAlert', 'error', '❌ Connection error.');
+        }
+    }
+
+    // ── Quick actions from table ─────────────────────────────────────────────
+    function quickTrack(id) {
+        showSection('trackBus');
+        document.getElementById('trackId').value = id;
+        trackBus();
+    }
+
+    function quickDelete(id) {
+        showSection('deleteBus');
+        document.getElementById('deleteId').value = id;
+    }
+
+    // ── Logout ───────────────────────────────────────────────────────────────
+    function logout() {
+        sessionStorage.removeItem('isLoggedIn');
+        window.location.href = '/';
+    }
+
+    // Allow Enter key on track/delete inputs
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            const active = document.querySelector('.section.active');
+            if (active && active.id === 'trackBus') trackBus();
+            if (active && active.id === 'deleteBus') deleteBus();
+            if (active && active.id === 'addBus') addBus();
+        }
+    });
+</script>
+
+</body>
+</html>
